@@ -1,0 +1,76 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1>Inventario Actual</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <!-- Solo el Administrador (Superusuario) puede crear productos -->
+        {% if user.is_superuser %}
+        <a href="{% url 'nuevo_producto' %}" class="btn btn-secondary me-2">
+            <i class="bi bi-plus-circle"></i> Nuevo Producto
+        </a>
+        {% endif %}
+        
+        <!-- El almacén (y el admin) pueden registrar movimientos -->
+        <a href="{% url 'nuevo_movimiento' %}" class="btn btn-primary">
+            <i class="bi bi-arrow-left-right"></i> Registrar Movimiento
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Codigo</th>
+                        <th>Producto</th>
+                        <th>Categoria</th>
+                        <th>Precio Venta</th>
+                        <th>Stock Actual</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in productos %}
+                    <!-- Aqui aplicamos la clase table-danger si hay alerta de stock -->
+                    <tr class="{% if p.alerta %}table-danger{% endif %}">
+                        <td>{{ p.codigo }}</td>
+                        <td>
+                            <strong>{{ p.nombre }}</strong>
+                            <br>
+                            <small class="text-muted">{{ p.proveedor_principal.razon_social }}</small>
+                        </td>
+                        <td><span class="badge bg-info text-dark">{{ p.categoria.nombre }}</span></td>
+                        <td>{{ p.precio_venta }}</td>
+                        <td>
+                            <strong>{{ p.stock_actual }}</strong>
+                        </td>
+                        <td>
+                            {% if p.activo %}
+                                <span class="badge bg-success">Activo</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactivo</span>
+                            {% endif %}
+                            
+                            {% if p.alerta %}
+                                <span class="badge bg-danger ms-1">STOCK BAJO</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4">
+                            No hay productos registrados aun
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
